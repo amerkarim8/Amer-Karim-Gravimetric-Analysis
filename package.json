@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-gravimetric-analysis",
+  "version": "1.0.0",
+  "description": "Gravimetric analysis: from the mass of a weighed precipitate back to the mass and percentage of the ion - an Arabic chemistry study tool by Amer Karim",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["chemistry", "gravimetric analysis", "precipitate", "percentage by mass", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}
