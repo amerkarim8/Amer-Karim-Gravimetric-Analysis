@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · التحليل الوزني للرواسب</title>
+<meta name="description" content="من كتلة الراسب الموزون إلى كتلة الأيون ونسبته المئوية في العينة، والعكس، مع معامل الوزن لكل راسب.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#4b3d57; --dim:#8d7f99; --pink:#c2648f; --lilac:#9b7ad0; --line:rgba(196,160,205,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #fbe0ee 0%, rgba(251,224,238,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #e6dcfb 0%, rgba(230,220,251,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #e3f0fd 0%, rgba(227,240,253,0) 65%),
+      linear-gradient(180deg, #fffafd 0%, #f8f3fe 52%, #f4f8ff 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:860px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--pink); }
+  .sub { margin:0 auto; max-width:660px; color:var(--dim); font-size:14.5px; }
+  main { max-width:860px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(150,116,176,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number], select {
+    font-family:inherit; font-size:15px; color:var(--ink); background:rgba(255,255,255,.8);
+    border:1px solid var(--line); border-radius:14px; padding:10px 13px; width:155px;
+  }
+  input[type=number]:focus, select:focus { outline:2px solid rgba(194,100,143,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:640px) { .out { grid-template-columns:1fr 1fr; } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:17px; color:#5d4b6b; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--pink); font-weight:600; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#6f8f76; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; }
+  th, td { border-bottom:1px solid rgba(196,160,205,.22); padding:8px 6px; text-align:right; }
+  th { color:var(--dim); font-weight:600; font-size:12.5px; }
+  td.num { direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, monospace; }
+  footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } input[type=number], select { width:135px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· التحليل الوزني</span></h1>
+  <p class="sub">بنرسّب الأيون ونوزن الراسب، وبعدين نرجع منه لكتلة الأيون ونسبته في العينة. الصفحة بتحسب معامل الوزن لكل راسب، والنسبة المئوية، والعكس.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. من كتلة الراسب لكتلة الأيون</h2>
+    <p class="hint">كتلة الأيون = كتلة الراسب × (عدد ذرات الأيون × كتلته المولية ÷ الكتلة المولية للراسب).</p>
+    <div class="row">
+      <span class="field"><label for="prec">الراسب</label><select id="prec"></select></span>
+      <span class="field"><label for="mass">كتلة الراسب (g)</label><input type="number" id="mass" value="1" min="0.0001" step="0.1"></span>
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">معامل الوزن</div><div class="v" id="factorOut">-</div></div>
+      <div class="cell"><div class="k">كتلة الأيون (g)</div><div class="v" id="ionOut">-</div></div>
+      <div class="cell"><div class="k">الكتلة المولية للراسب</div><div class="v" id="pmOut">-</div></div>
+      <div class="cell"><div class="k">الكتلة المولية للأيون</div><div class="v" id="imOut">-</div></div>
+    </div>
+    <div class="msg" id="note"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. النسبة المئوية في العينة</h2>
+    <p class="hint">نسبة الأيون = كتلة الأيون ÷ كتلة العينة × 100.</p>
+    <div class="row">
+      <span class="field"><label for="prec2">الراسب</label><select id="prec2"></select></span>
+      <span class="field"><label for="mass2">كتلة الراسب (g)</label><input type="number" id="mass2" value="1" min="0.0001" step="0.1"></span>
+      <span class="field"><label for="sample">كتلة العينة (g)</label><input type="number" id="sample" value="2" min="0.0001" step="0.1"></span>
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">نسبة الأيون في العينة</div><div class="v" id="pctOut">-</div></div>
+      <div class="cell"><div class="k">الكتلة اللي هتترسب من نسبة معروفة</div><div class="v" id="backOut">-</div></div>
+    </div>
+    <div class="msg" id="note2"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣. مقارنة الرواسب</h2>
+    <p class="hint">نفس كتلة الراسب على كل الرواسب: معامل الوزن وكتلة الأيون.</p>
+    <table>
+      <thead><tr><th>الراسب</th><th>الصيغة</th><th>معامل الوزن</th><th>كتلة الأيون (g)</th></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  var prec = document.getElementById('prec');
+  var mass = document.getElementById('mass');
+  var factorOut = document.getElementById('factorOut');
+  var ionOut = document.getElementById('ionOut');
+  var pmOut = document.getElementById('pmOut');
+  var imOut = document.getElementById('imOut');
+  var note = document.getElementById('note');
+  var prec2 = document.getElementById('prec2');
+  var mass2 = document.getElementById('mass2');
+  var sample = document.getElementById('sample');
+  var pctOut = document.getElementById('pctOut');
+  var backOut = document.getElementById('backOut');
+  var note2 = document.getElementById('note2');
+  var tableBody = document.getElementById('tableBody');
+
+  function fmt(value) {
+    if (value === 0) return '0';
+    if (Math.abs(value) >= 1e5 || Math.abs(value) < 1e-4) return value.toExponential(4);
+    return String(Number(value.toPrecision(6)));
+  }
+
+  function showIon() {
+    try {
+      var item = Gravimetric.byKey(prec.value);
+      var f = Gravimetric.factor(prec.value);
+      var ion = Gravimetric.ionMass(prec.value, Number(mass.value));
+      factorOut.innerHTML = '<b>' + f.toFixed(5) + '</b>';
+      ionOut.innerHTML = '<b>' + fmt(ion) + '</b> g';
+      pmOut.textContent = Gravimetric.molarMass(item.formula).toFixed(3);
+      imOut.textContent = Gravimetric.molarMass(item.ionFormula).toFixed(3);
+      note.textContent = 'الراسب ' + item.formula + ' فيه ' + item.ionLabel + '، و' + fmt(ion) + ' جرام أيون في ' + fmt(Number(mass.value)) + ' جرام راسب.';
+      note.className = 'msg good';
+      fillTable(Number(mass.value));
+    } catch (err) {
+      factorOut.textContent = ionOut.textContent = pmOut.textContent = imOut.textContent = '-';
+      note.textContent = err.message;
+      note.className = 'msg bad';
+    }
+  }
+
+  function showPercent() {
+    try {
+      var pct = Gravimetric.percentOfIon(prec2.value, Number(mass2.value), Number(sample.value));
+      var back = Gravimetric.precipitateForPercent(prec2.value, pct, Number(sample.value));
+      pctOut.innerHTML = '<b>' + pct.toFixed(4) + '</b> %';
+      backOut.innerHTML = '<b>' + fmt(back) + '</b> g';
+      note2.textContent = 'النسبة ' + pct.toFixed(2) + '٪، ولو حسبناها بالعكس هترجع ' + fmt(back) + ' جرام راسب.';
+      note2.className = 'msg good';
+    } catch (err) {
+      pctOut.textContent = backOut.textContent = '-';
+      note2.textContent = err.message;
+      note2.className = 'msg bad';
+    }
+  }
+
+  function fillSelects() {
+    Gravimetric.precipitates.forEach(function (item) {
+      [prec, prec2].forEach(function (sel) {
+        var option = document.createElement('option');
+        option.value = item.key;
+        option.textContent = item.label + ' ' + item.formula;
+        sel.appendChild(option);
+      });
+    });
+    prec.value = 'agcl';
+    prec2.value = 'agcl';
+  }
+
+  function fillTable(m) {
+    tableBody.textContent = '';
+    var rows;
+    try {
+      rows = Gravimetric.table(m);
+    } catch (err) {
+      return;
+    }
+    rows.forEach(function (row) {
+      var tr = document.createElement('tr');
+      var a = document.createElement('td'); a.textContent = row.label;
+      var b = document.createElement('td'); b.className = 'num'; b.textContent = row.formula;
+      var c = document.createElement('td'); c.className = 'num'; c.textContent = row.factor.toFixed(5);
+      var d = document.createElement('td'); d.className = 'num'; d.textContent = fmt(row.ionMass);
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); tr.appendChild(d);
+      tableBody.appendChild(tr);
+    });
+  }
+
+  prec.addEventListener('change', showIon);
+  mass.addEventListener('input', showIon);
+  prec2.addEventListener('change', showPercent);
+  mass2.addEventListener('input', showPercent);
+  sample.addEventListener('input', showPercent);
+
+  fillSelects();
+  showIon();
+  showPercent();
+})();
+</script>
+</body>
+</html>
